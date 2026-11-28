@@ -31,7 +31,7 @@ interface Props {
 
 export default function SettingsDrawer(p: Props) {
   const [devices, setDevices] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "ok" | "failed">("idle");
 
   useEffect(() => {
     if (p.open && p.settings.source === "screenpipe") listAudioDevices().then(setDevices);
@@ -102,13 +102,17 @@ export default function SettingsDrawer(p: Props) {
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   className={btn}
-                  onClick={() => {
-                    navigator.clipboard.writeText(p.markdown);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1200);
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(p.markdown);
+                      setCopied("ok");
+                    } catch {
+                      setCopied("failed");
+                    }
+                    setTimeout(() => setCopied("idle"), 1200);
                   }}
                 >
-                  <Copy size={13} /> {copied ? "Copied" : "Copy"}
+                  <Copy size={13} /> {copied === "ok" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy"}
                 </button>
                 <button className={btn} onClick={p.onDownload}>
                   <Download size={13} /> Download .md
