@@ -295,10 +295,12 @@ export function useWhisperLoop() {
   const downloadMarkdown = useCallback(() => {
     const blob = new Blob([markdown], { type: "text/markdown" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `meeting-${session.startedAt.slice(0, 16).replace(/[:T]/g, "-")}.md`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    // Revoke later: some browsers cancel the download if the URL is gone at once.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [markdown, session.startedAt]);
 
   const newMeeting = useCallback(() => {
