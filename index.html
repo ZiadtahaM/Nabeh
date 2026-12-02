@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nabeh</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>Nabeh</h1>
+<p class="desc">A calm, second-monitor meeting whisperer and silent note-taker.</p>
+<div class="forknote">This is a fork of <a href="https://github.com/fukubie/Nabeh">fukubie/Nabeh</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>Nabeh</h1>
+<p><a href="https://github.com/fukubie/Nabeh/actions/workflows/ci.yml"><img src="https://github.com/fukubie/Nabeh/actions/workflows/ci.yml/badge.svg" alt="CI" style="max-width: 100%;"></a></p>
+<p>A quiet helper for your meetings. Keep it open on a second screen during any call (Zoom, Meet, Teams, Slack…). It listens, whispers short tips on what to say next, and takes notes for you.</p>
+<h2>Start</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install
+npm run dev</pre></div>
+<p>Open <strong><a href="http://localhost:3000" rel="nofollow">http://localhost:3000</a></strong> in <strong>Chrome or Edge</strong> and allow the microphone.</p>
+<p>You also need an AI model, either:</p>
+<ul>
+<li><strong>Ollama</strong> running on your computer (free, local), or</li>
+<li>an <strong>OpenAI</strong>, <strong>Anthropic</strong> or <strong>OpenRouter</strong> API key.</li>
+</ul>
+<h2>Use</h2>
+<ul>
+<li><strong>Settings:</strong> the gear icon (top-right) or <strong>Ctrl/⌘ + .</strong>. Pick your model, paste a key, and add notes you don't want to forget before the meeting.</li>
+<li><strong>Tips</strong> fade in on the screen and fade out after ~20 seconds.</li>
+<li><strong>Dot (bottom-left):</strong> green = listening, gray = paused, amber = problem (hover to see why). Click it to pause.</li>
+<li><strong>Notes</strong> save automatically to <code class="notranslate">notes/current-meeting.md</code>. Download them or start a new meeting from Settings.</li>
+<li><strong>No meeting?</strong> Turn on <strong>Simulate transcript</strong> in Settings to try it out.</li>
+</ul>
+<p>Tip: use speakers, not headphones, so it hears both sides of the call.</p>
+<h1>Screenshot</h1>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/user-attachments/assets/3912bc6d-c681-4841-9fbf-e0a9a412626a"><img width="1912" height="1082" alt="Screenshot 2026-11-26 145425" src="https://github.com/user-attachments/assets/3912bc6d-c681-4841-9fbf-e0a9a412626a" style="max-width: 100%; height: auto; max-height: 1082px;; aspect-ratio: 1912 / 1082; background-color: var(--bgColor-muted); border-radius: 6px" class="js-gh-image-fallback"></a></p>
+<h2>Privacy</h2>
+<p>Nabeh runs on your computer. Transcripts go only to the AI provider you pick (with Ollama, nothing leaves your machine). In Chrome, microphone mode uses Google's speech service. Details are in <a href="SECURITY.md">SECURITY.md</a>. Accessibility commitment and known limits: <a href="ACCESSIBILITY.md">ACCESSIBILITY.md</a>.</p>
+<h2>Contributing</h2>
+<p>New contributors are welcome. Start with a <a href="https://github.com/fukubie/Nabeh/labels/good%20first%20issue">good first issue</a> and read <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<h2>License</h2>
+<p><a href="LICENSE">MIT</a>: free to use, change and share.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/Nabeh">View on GitHub</a></footer>
+</main></body></html>
