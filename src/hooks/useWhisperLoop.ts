@@ -15,6 +15,7 @@ export interface Settings {
   source: Source;
   intervalSec: 20 | 30;
   device: string;
+  lang: string;
   simulate: boolean;
 }
 
@@ -47,6 +48,7 @@ const DEFAULT_SETTINGS: Settings = {
   source: "mic",
   intervalSec: 30,
   device: "",
+  lang: "",
   simulate: false,
 };
 
@@ -268,14 +270,14 @@ export function useWhisperLoop() {
   // Browser mic runs only while live (stops when paused, simulated, or on Screenpipe).
   useEffect(() => {
     if (!hydrated || paused || settings.simulate || settings.source !== "mic") return;
-    const m = new MicListener();
+    const m = new MicListener(settings.lang);
     mic.current = m;
     m.start();
     return () => {
       m.stop();
       if (mic.current === m) mic.current = null;
     };
-  }, [hydrated, paused, settings.simulate, settings.source]);
+  }, [hydrated, paused, settings.lang, settings.simulate, settings.source]);
 
   // Interval loop; changing the interval keeps the poller cursor and buffer intact.
   useEffect(() => {
