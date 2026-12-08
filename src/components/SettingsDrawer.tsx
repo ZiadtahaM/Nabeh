@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Download, RotateCcw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { listAudioDevices } from "@/lib/screenpipe";
 import type { Provider, Settings, Source } from "@/hooks/useWhisperLoop";
 
@@ -16,6 +16,7 @@ const PROVIDERS: { id: Provider; label: string }[] = [
 interface Props {
   open: boolean;
   onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
   dark: boolean;
   settings: Settings;
   setSettings: (fn: (s: Settings) => Settings) => void;
@@ -32,6 +33,15 @@ interface Props {
 export default function SettingsDrawer(p: Props) {
   const [devices, setDevices] = useState<string[]>([]);
   const [copied, setCopied] = useState<"idle" | "ok" | "failed">("idle");
+  const [languageDraft, setLanguageDraft] = useState(p.settings.lang);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!p.open) return;
+    closeRef.current?.focus();
+    const returnTo = p.returnFocusRef;
+    return () => returnTo.current?.focus();
+  }, [p.open, p.returnFocusRef]);
 
   useEffect(() => {
     if (p.open && p.settings.source === "screenpipe") listAudioDevices().then(setDevices);
@@ -39,6 +49,14 @@ export default function SettingsDrawer(p: Props) {
 
   const s = p.settings;
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => p.setSettings((prev) => ({ ...prev, [k]: v }));
+
+  useEffect(() => setLanguageDraft(s.lang), [s.lang]);
+
+  const saveLanguage = () => {
+    const lang = languageDraft.trim();
+    setLanguageDraft(lang);
+    if (lang !== s.lang) set("lang", lang);
+  };
 
   const panel = p.dark ? "bg-[#111113] text-[#FAFAFA] border-white/10" : "bg-white text-[#18181B] border-black/10";
   const field = `w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500/30 ${
@@ -61,6 +79,9 @@ export default function SettingsDrawer(p: Props) {
             onClick={p.onClose}
           />
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
             className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col gap-8 overflow-y-auto border-l p-6 shadow-2xl ${panel}`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -69,7 +90,7 @@ export default function SettingsDrawer(p: Props) {
           >
             <div className="flex items-center justify-between">
               <span className="text-sm opacity-60">Ctrl/⌘ + . to close</span>
-              <button onClick={p.onClose} aria-label="Close" className="opacity-50 hover:opacity-100">
+              <button ref={closeRef} onClick={p.onClose} aria-label="Close" className="opacity-50 hover:opacity-100">
                 <X size={18} />
               </button>
             </div>
@@ -188,9 +209,28 @@ export default function SettingsDrawer(p: Props) {
                   <option value="screenpipe">Screenpipe (advanced, separate app)</option>
                 </select>
                 {s.source === "mic" && (
-                  <span className="mt-1 block text-xs opacity-50">
-                    Tip: use speakers instead of headphones so it can hear the other side of the call too.
-                  </span>
+                  <>
+                    <label className="mt-3 block text-xs opacity-60" htmlFor="speech-language">
+                      Speech recognition language (optional)
+                    </label>
+                    <input
+                      id="speech-language"
+                      className={field}
+                      value={languageDraft}
+                      onChange={(e) => setLanguageDraft(e.target.value)}
+                      onBlur={saveLanguage}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          saveLanguage();
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      placeholder="e.g. en-US, ar-EG, fr-FR"
+                    />
+                    <span className="mt-1 block text-xs opacity-50">
+                      Leave blank to use your browser language. Use speakers instead of headphones so it can hear the other side of the call too.
+                    </span>
+                  </>
                 )}
               </div>
 

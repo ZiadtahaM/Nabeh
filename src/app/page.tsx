@@ -12,6 +12,7 @@ export default function Home() {
   const loop = useWhisperLoop();
   const [dark, setDark] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const gearRef = useRef<HTMLButtonElement>(null);
 
   // The head script sets data-theme before first paint; read that value back
   // instead of defaulting to false and repainting white.
@@ -66,9 +67,9 @@ export default function Home() {
     status.kind === "paused"
       ? "Paused — click the dot to resume."
       : status.kind === "error"
-        ? status.reason.includes("Screenpipe")
+        ? status.reason.includes("not reachable")
           ? "Screenpipe isn't running. Switch Audio source to Microphone in settings."
-          : /microphone|browser/i.test(status.reason)
+          : /screenpipe|microphone|browser|speech/i.test(status.reason)
             ? status.reason
             : `Couldn't reach the model: ${status.reason}`
         : activity.thinking
@@ -172,6 +173,7 @@ export default function Home() {
 
       {/* Settings trigger */}
       <button
+        ref={gearRef}
         onClick={() => setDrawer(true)}
         aria-label="Settings (Ctrl/⌘ + .)"
         title="Settings (Ctrl/⌘ + .)"
@@ -183,6 +185,7 @@ export default function Home() {
       <SettingsDrawer
         open={drawer}
         onClose={() => setDrawer(false)}
+        returnFocusRef={gearRef}
         dark={dark}
         settings={loop.settings}
         setSettings={loop.setSettings}
@@ -194,7 +197,7 @@ export default function Home() {
         statusLine={dot.title}
         statusError={status.kind === "error"}
         activityLines={[
-          `Source: ${loop.settings.simulate ? "Simulated transcript" : loop.settings.source === "mic" ? "Browser microphone" : "Screenpipe (localhost:3030)"}`,
+          `Source: ${loop.settings.simulate ? "Simulated transcript" : loop.settings.source === "mic" ? "Browser microphone" : "Screenpipe (127.0.0.1:3030)"}`,
           `Model: ${loop.settings.provider} · ${loop.settings.models[loop.settings.provider]}${activity.thinking ? " · thinking…" : ""}`,
           `Last check ${ago(activity.lastCheck)} · ${activity.heard} words heard`,
           `${activity.notesCount} notes · saved to notes/current-meeting.md ${ago(activity.savedAt)}`,

@@ -19,6 +19,8 @@ export class MicListener {
   private n = 0;
   error: string | null = null;
 
+  constructor(private lang = "") {}
+
   start() {
     if (this.running) return;
     if (!micSupported()) {
@@ -29,7 +31,8 @@ export class MicListener {
     const rec: Recognition = new Ctor();
     rec.continuous = true;
     rec.interimResults = false;
-    rec.lang = navigator.language || "en-US";
+    const language = this.lang || navigator.language || "en-US";
+    rec.lang = language;
     rec.onresult = (e: any) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
@@ -43,8 +46,13 @@ export class MicListener {
         this.running = false;
       } else if (e.error === "audio-capture") {
         this.error = "No microphone found — plug one in or pick one in your system sound settings.";
+      } else if (e.error === "language-not-supported") {
+        this.error = `Speech language '${language}' isn't supported. Check the code in Settings.`;
+        this.running = false;
+      } else if (e.error === "network") {
+        this.error = "Speech recognition needs an internet connection in Chrome. Check your connection, or use Screenpipe.";
       }
-      // "no-speech", "aborted", "network": harmless, onend will restart
+      // "no-speech", "aborted": harmless, onend will restart
     };
     rec.onstart = () => {
       this.error = null;
