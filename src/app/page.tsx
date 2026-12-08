@@ -2,7 +2,7 @@
 
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Moon, Settings2, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SettingsDrawer from "@/components/SettingsDrawer";
 import { useWhisperLoop } from "@/hooks/useWhisperLoop";
 
@@ -18,19 +18,25 @@ export default function Home() {
   const [drawer, setDrawer] = useState(false);
   const theme = dark ? THEMES.dark : THEMES.light;
 
+  // The head script sets data-theme before first paint; read that value back
+  // instead of defaulting to false and repainting white.
   useEffect(() => {
-    try {
-      setDark(localStorage.getItem("nabeh.theme") === "dark");
-    } catch {}
+    setDark(document.documentElement.dataset.theme === "dark");
   }, []);
 
+  // Persist only on a real user change. Skipping the first run keeps mount from
+  // writing "light" over the saved theme.
+  const firstRun = useRef(true);
   useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
     try {
       localStorage.setItem("nabeh.theme", dark ? "dark" : "light");
     } catch {}
-    document.body.style.transition = "background-color 0.6s cubic-bezier(0.22,1,0.36,1)";
-    document.body.style.backgroundColor = theme.bg;
-  }, [dark, theme.bg]);
+  }, [dark]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -89,10 +95,7 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
     <motion.main
-      className="relative flex h-screen w-screen items-center justify-center overflow-hidden"
-      initial={false}
-      animate={{ backgroundColor: theme.bg, color: theme.fg }}
-      transition={{ duration: 0.6, ease: EASE }}
+      className="app-main relative flex h-screen w-screen items-center justify-center overflow-hidden"
     >
       {/* Whisper */}
       <div className="max-w-2xl px-8 text-center" aria-live="polite">
